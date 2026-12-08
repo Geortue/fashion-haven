@@ -14,7 +14,7 @@ export const categoriesReducer = (
 
   switch (type) {
     case CATEGORIES_ACTION_TYPES.FETCH_CATEGORIES_START:
-      return { ...state, isLoading: true };
+      return { ...state, isLoading: true, error: null };
     case CATEGORIES_ACTION_TYPES.FETCH_CATEGORIES_SUCCESS:
       return { ...state, isLoading: false, categories: payload };
     case CATEGORIES_ACTION_TYPES.FETCH_CATEGORIES_FAILED:

@@ -20,11 +20,15 @@ const App = () => {
       if (user) {
         createUserDocumentFromAuth(user);
       }
-      dispatch(setCurrentUser(user));
+      // Keep only plain, serializable fields in Redux, not the Firebase User object
+      const pickedUser = user
+        ? { uid: user.uid, email: user.email, displayName: user.displayName }
+        : null;
+      dispatch(setCurrentUser(pickedUser));
     });
 
     return unsubscribe;
-  }, []);
+  }, [dispatch]);
 
   return (
     <Routes>

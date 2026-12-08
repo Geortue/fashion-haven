@@ -18,9 +18,10 @@ export const fetchCategoriesStartAsync = () => async (dispatch) => {
   dispatch(fetchCategoriesStart());
 
   try {
-    const categoriesArray = await getCategoriesAndDocuments("categories");
+    const categoriesArray = await getCategoriesAndDocuments();
     dispatch(fetchCategoriesSuccess(categoriesArray));
   } catch (error) {
-    dispatch(fetchCategoriesFailed(error));
+    // Store the message only: Error objects are not serializable
+    dispatch(fetchCategoriesFailed(error.message));
   }
 };

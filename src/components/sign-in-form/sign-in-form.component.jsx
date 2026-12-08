@@ -32,10 +32,7 @@ const SignInForm = () => {
     event.preventDefault();
 
     try {
-      const { user } = await signInAuthUserWithEmailAndPassword(
-        email,
-        password
-      );
+      await signInAuthUserWithEmailAndPassword(email, password);
 
       resetFormFields();
     } catch (error) {
@@ -45,7 +42,10 @@ const SignInForm = () => {
           break;
 
         case "auth/user-not-found":
-          alert("this email has not been registered");
+          alert("This email has not been registered");
+          break;
+        case "auth/invalid-credential":
+          alert("Incorrect email or password");
           break;
         default:
           console.log(error);
@@ -62,7 +62,7 @@ const SignInForm = () => {
   return (
     <SignInContainer>
       <SignInTitle>Already have an account</SignInTitle>
-      <span>Sign up with your email</span>
+      <span>Sign in with your email and password</span>
       <form onSubmit={handleSubmit}>
         <FormInput
           label="Email"
