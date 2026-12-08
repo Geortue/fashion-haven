@@ -17,7 +17,6 @@ import {
   writeBatch,
   query,
   getDocs,
-  DocumentSnapshot,
 } from "firebase/firestore";
 
 // Firebase configuration object
@@ -40,9 +39,9 @@ provider.setCustomParameters({
 });
 
 // Initialize Firebase Auth and Firestore
-export const auth = getAuth();
+export const auth = getAuth(firebaseApp);
 export const signInWithGooglePopup = () => signInWithPopup(auth, provider);
-export const db = getFirestore();
+export const db = getFirestore(firebaseApp);
 
 export const addCollectionAndDocuments = async (
   collectionKey,

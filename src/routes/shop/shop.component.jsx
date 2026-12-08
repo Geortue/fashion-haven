@@ -9,8 +9,8 @@ const Shop = () => {
   const dispatch = useDispatch();
 
   useEffect(() => {
-      dispatch(fetchCategoriesStartAsync());
-  }, []);
+    dispatch(fetchCategoriesStartAsync());
+  }, [dispatch]);
 
   return (
     <Routes>
