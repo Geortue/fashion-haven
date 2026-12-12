@@ -21,8 +21,13 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "prebuild": "node scripts/check-env.js",
     "build": "react-scripts build",
     "test": "react-scripts test",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-fashion-haven \"node --test firestore-tests/*.test.js\"",
+    "seed:catalog": "node scripts/seed-catalog.js",
+    "set-admin": "node scripts/set-admin.js",
+    "deploy:rules": "firebase deploy --only firestore:rules",
     "eject": "react-scripts eject"
   },
   "eslintConfig": {
@@ -42,5 +47,10 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^4.0.1",
+    "firebase-admin": "^13.10.0",
+    "firebase-tools": "^14.27.0"
   }
 }

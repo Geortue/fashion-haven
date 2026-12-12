@@ -1,3 +1,22 @@
+# Fashion Haven
+
+An online clothing shop built with React, Redux and Firebase.
+
+## Setup
+
+1. `npm install`
+2. Set up Firebase and your environment variables: see [docs/firebase-setup.md](docs/firebase-setup.md).
+3. `npm start`
+
+| Command | What it does |
+|---|---|
+| `npm run test:rules` | Tests `firestore.rules` and the catalog checks against the Firestore emulator (needs Java) |
+| `npm run deploy:rules` | Deploys `firestore.rules` to your Firebase project |
+| `npm run seed:catalog -- <file>` | Loads your product catalog into Firestore |
+| `npm run set-admin -- <email>` | Gives a user the admin role |
+
+---
+
 # Getting Started with Create React App
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
