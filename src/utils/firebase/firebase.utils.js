@@ -14,20 +14,32 @@ import {
   getDoc,
   setDoc,
   collection,
-  writeBatch,
   query,
   getDocs,
 } from "firebase/firestore";
 
-// Firebase configuration object
+// Firebase configuration, read from environment variables at build time.
+// See .env.example for the variable names.
 const firebaseConfig = {
-  apiKey: "AIzaSyD6urhWIJ8-G083kREmi2zsrIFmQQmbqf4",
-  authDomain: "crwn-clothing-db-ed865.firebaseapp.com",
-  projectId: "crwn-clothing-db-ed865",
-  storageBucket: "crwn-clothing-db-ed865.firebasestorage.app",
-  messagingSenderId: "422758501650",
-  appId: "1:422758501650:web:656106ddad836065e1b7cb",
+  apiKey: process.env.REACT_APP_FIREBASE_API_KEY,
+  authDomain: process.env.REACT_APP_FIREBASE_AUTH_DOMAIN,
+  projectId: process.env.REACT_APP_FIREBASE_PROJECT_ID,
+  storageBucket: process.env.REACT_APP_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: process.env.REACT_APP_FIREBASE_MESSAGING_SENDER_ID,
+  appId: process.env.REACT_APP_FIREBASE_APP_ID,
 };
+
+const missingConfig = Object.entries(firebaseConfig)
+  .filter(([, value]) => !value)
+  .map(([key]) => key);
+
+if (missingConfig.length > 0) {
+  throw new Error(
+    `Firebase is not configured. Missing: ${missingConfig.join(", ")}. ` +
+      "Copy .env.example to .env.local and fill it in (on Netlify, set the " +
+      "REACT_APP_FIREBASE_* environment variables), then rebuild."
+  );
+}
 
 // Initialize Firebase app
 const firebaseApp = initializeApp(firebaseConfig);
@@ -42,21 +54,6 @@ provider.setCustomParameters({
 export const auth = getAuth(firebaseApp);
 export const signInWithGooglePopup = () => signInWithPopup(auth, provider);
 export const db = getFirestore(firebaseApp);
-
-export const addCollectionAndDocuments = async (
-  collectionKey,
-  objectsToAdd
-) => {
-  const collectionRef = collection(db, collectionKey);
-  const batch = writeBatch(db);
-
-  objectsToAdd.forEach((obj) => {
-    const newDocRef = doc(collectionRef, obj.title.toLowerCase());
-    batch.set(newDocRef, obj);
-  });
-
-  await batch.commit();
-};
 
 export const getCategoriesAndDocuments = async () => {
   const collectionRef = collection(db, "categories");

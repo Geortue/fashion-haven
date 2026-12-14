@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Hats",
+    "items": [
+      {
+        "id": 1,
+        "name": "Example Wool Cap",
+        "price": 30,
+        "imageUrl": "https://firebasestorage.googleapis.com/v0/b/YOUR-BUCKET/o/products%2Fwool-cap.jpg?alt=media"
+      },
+      {
+        "id": 2,
+        "name": "Example Sun Hat",
+        "price": 45,
+        "imageUrl": "https://firebasestorage.googleapis.com/v0/b/YOUR-BUCKET/o/products%2Fsun-hat.jpg?alt=media"
+      }
+    ]
+  },
+  {
+    "title": "Jackets",
+    "items": [
+      {
+        "id": 3,
+        "name": "Example Denim Jacket",
+        "price": 120,
+        "imageUrl": "https://firebasestorage.googleapis.com/v0/b/YOUR-BUCKET/o/products%2Fdenim-jacket.jpg?alt=media"
+      }
+    ]
+  }
+]

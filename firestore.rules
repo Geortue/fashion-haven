@@ -1,0 +1,50 @@
+rules_version = '2';
+
+// Fashion Haven Firestore security rules.
+// Deploy with: npx firebase-tools deploy --only firestore:rules
+// Anything not matched below is denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Admins are users with the custom claim { admin: true }
+    // (set with scripts/set-admin.js). The catalog seed script uses the
+    // Admin SDK, which bypasses these rules entirely.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+
+    // Product catalog: anyone can browse, only admins can change it.
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // User profiles: each user can read and write only their own record,
+    // and only these fields. Users can't delete their record from the app.
+    match /users/{userId} {
+      function isOwner() {
+        return isSignedIn() && request.auth.uid == userId;
+      }
+
+      function hasValidFields() {
+        let data = request.resource.data;
+        return data.keys().hasOnly(['displayName', 'email', 'createdAt'])
+          && (!('displayName' in data) || data.displayName == null
+              || (data.displayName is string && data.displayName.size() <= 100))
+          && (!('email' in data) || data.email == null || data.email is string)
+          && (!('createdAt' in data) || data.createdAt is timestamp);
+      }
+
+      allow read: if isOwner();
+      allow create: if isOwner() && hasValidFields();
+      // createdAt is set once on create and can't be changed afterwards.
+      allow update: if isOwner() && hasValidFields()
+        && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null);
+      allow delete: if false;
+    }
+  }
+}
