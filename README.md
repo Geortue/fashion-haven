@@ -1,89 +1,78 @@
 # Fashion Haven
 
-An online clothing shop built with React, Redux and Firebase.
+Fashion Haven is a React shopping demo with Firebase authentication and Firestore-backed categories. It includes a shop catalog, category pages, cart, checkout page, email/password sign-in, and Google sign-in.
 
-## Setup
+## Prerequisites
 
-1. `npm install`
-2. Set up Firebase and your environment variables: see [docs/firebase-setup.md](docs/firebase-setup.md).
-3. `npm start`
+- Node.js and npm
+- A Firebase project with Email/Password and Google authentication enabled
+- Firestore enabled with a `categories` collection containing category documents
+- Java 11 or later, only for `npm run test:rules` (the Firestore emulator)
 
-| Command | What it does |
-|---|---|
-| `npm run test:rules` | Tests `firestore.rules` and the catalog checks against the Firestore emulator (needs Java) |
-| `npm run deploy:rules` | Deploys `firestore.rules` to your Firebase project |
-| `npm run seed:catalog -- <file>` | Loads your product catalog into Firestore |
-| `npm run set-admin -- <email>` | Gives a user the admin role |
+The Firebase configuration is read from `REACT_APP_FIREBASE_*` environment variables. Copy `.env.example` to `.env.local` and fill in your web app's values; on Netlify, set the same variables in the site's environment settings. `npm run build` stops with an error if any are missing. See [docs/firebase-setup.md](docs/firebase-setup.md) for the full setup.
 
----
+## Install and run
 
-# Getting Started with Create React App
+```bash
+npm install
+cp .env.example .env.local   # then fill in your Firebase values
+npm start
+```
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Open `http://localhost:3000`. The development server reloads after source changes.
 
-## Available Scripts
+## Firebase data
 
-In the project directory, you can run:
+The app reads category documents from the Firestore `categories` collection. Each document is expected to provide the fields used by the shop UI, including `title` and `items`.
+
+When a user signs in or registers, the app creates a matching document in the Firestore `users/{uid}` collection. Email/password and Google authentication both use the Firebase project named by the environment variables.
+
+Security rules are in `firestore.rules`: anyone can read the catalog, only admins can change it, and each user can read and update only their own profile. Load your catalog from a JSON file with `npm run seed:catalog` (see `data/catalog.example.json` for the format). [docs/firebase-setup.md](docs/firebase-setup.md) covers creating the project, deploying the rules, loading the catalog and adding admins.
+
+## Routes
+
+- `/` - home and category directory
+- `/shop` - category previews
+- `/shop/:category` - products in a category
+- `/auth` - sign-in and registration
+- `/checkout` - cart checkout view
+
+## Available scripts
+
+In the project directory:
 
 ### `npm start`
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+Runs the app in development mode at `http://localhost:3000`.
 
 ### `npm test`
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Starts the Create React App test runner in watch mode. To run the suite once, use:
+
+```bash
+npm test -- --watchAll=false
+```
 
 ### `npm run build`
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Creates an optimized production build in `build/`. The app is configured with `public/_redirects` so SPA route requests are forwarded to `index.html` when hosted by a redirect-aware static host.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+### `npm run test:rules`
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Starts the Firestore emulator and tests `firestore.rules` and the catalog checks. Run it after changing the rules. Needs Java.
+
+### `npm run deploy:rules`
+
+Deploys `firestore.rules` to the project in `.firebaserc` (copy `.firebaserc.example`).
+
+### `npm run seed:catalog -- <file>`
+
+Checks a catalog JSON file and loads it into the `categories` collection. Add `--dry-run` to only check it, or `--prune` to also delete categories missing from the file. Needs a service-account key; see the setup guide.
+
+### `npm run set-admin -- <email>`
+
+Gives a user the admin role that the rules require for catalog changes (`--remove` takes it away).
 
 ### `npm run eject`
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Ejects the Create React App configuration. This is a permanent, one-way operation and is normally unnecessary.
